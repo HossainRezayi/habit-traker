@@ -20,6 +20,8 @@ Show a progress bar (% habits completed today).
 Progress: ████ 40%
 */
 
+import { useState } from "react";
+
 const initialHabits = [
   {
     id: 1,
@@ -39,11 +41,25 @@ const initialHabits = [
 ];
 
 export default function App() {
+  const [habits, setHabits] = useState(initialHabits);
+
+  function onTaggle(habit) {
+    setHabits([...habits, habit]);
+  }
+
+  function handleClick(id) {
+    setHabits(
+      habits.map((habit) =>
+        habit.id === id ? { ...habit, isDone: !habit.isDone } : habit
+      )
+    );
+  }
+
   return (
     <div className="app">
       <Header />
-      <AddHabit />
-      <HabitList habits={initialHabits} />
+      <AddHabit onTaggle={onTaggle} />
+      <HabitList habits={habits} handleClick={handleClick} />
     </div>
   );
 }
@@ -52,24 +68,45 @@ function Header() {
   return <h1>Habit Traker </h1>;
 }
 
-function AddHabit() {
+function AddHabit({ onTaggle }) {
+  const [habitName, setHabitName] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const newHabit = {
+      id: crypto.randomUUID(),
+      name: habitName,
+      isDone: false,
+    };
+
+    onTaggle(newHabit);
+    setHabitName("");
+  }
+
   return (
-    <div className="add-habit">
+    <form className="add-habit" onSubmit={handleSubmit}>
       <label>Add Habit</label>
-      <input type="text" />
+      <input
+        type="text"
+        value={habitName}
+        onChange={(e) => setHabitName(e.target.value)}
+      />
 
       <button>Add</button>
-    </div>
+    </form>
   );
 }
 
-function HabitList({ habits }) {
-  return habits.map((habit) => <Habit habit={habit} />);
+function HabitList({ habits, handleClick }) {
+  return habits.map((habit) => (
+    <Habit habit={habit} handleClick={handleClick} key={habit.id} />
+  ));
 }
 
-function Habit({ habit }) {
+function Habit({ habit, handleClick }) {
   return (
-    <div>
+    <div onClick={() => handleClick(habit.id)}>
       <p>
         {habit.isDone ? "✅" : "❎"} {habit.name}
       </p>
