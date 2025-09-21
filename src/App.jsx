@@ -43,7 +43,7 @@ const initialHabits = [
 export default function App() {
   const [habits, setHabits] = useState(initialHabits);
 
-  function onTaggle(habit) {
+  function onAddHabit(habit) {
     setHabits([...habits, habit]);
   }
 
@@ -55,11 +55,25 @@ export default function App() {
     );
   }
 
+  function Calculate({ habits }) {
+    var cal = 0;
+    habits.map((habit) => habit.isDone && cal++);
+
+    const bar = "█".repeat(parseInt((cal * 100) / habits.length) / 10);
+
+    return (
+      <p className="calculate">
+        Progress: {bar} {parseInt((cal * 100) / habits.length)}%
+      </p>
+    );
+  }
+
   return (
     <div className="app">
       <Header />
-      <AddHabit onTaggle={onTaggle} />
+      <AddHabit onAddHabit={onAddHabit} />
       <HabitList habits={habits} handleClick={handleClick} />
+      <Calculate habits={habits} />
     </div>
   );
 }
@@ -68,7 +82,7 @@ function Header() {
   return <h1>Habit Traker </h1>;
 }
 
-function AddHabit({ onTaggle }) {
+function AddHabit({ onAddHabit }) {
   const [habitName, setHabitName] = useState("");
 
   function handleSubmit(e) {
@@ -80,7 +94,7 @@ function AddHabit({ onTaggle }) {
       isDone: false,
     };
 
-    onTaggle(newHabit);
+    onAddHabit(newHabit);
     setHabitName("");
   }
 
